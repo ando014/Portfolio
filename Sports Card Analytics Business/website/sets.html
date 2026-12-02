@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sets | Card Scout</title>
+<link rel="stylesheet" href="header.css">
+<link rel="stylesheet" href="sets.css">
+<script src="connection.js" defer></script>
+<script src="session.js" defer></script>
+<script src="sets.js" defer></script>
+<script src="collection.js" defer></script>
+<script src="card-art.js" defer></script>
+<script src="suggestions.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="site-brand" href="index.html">Card Scout</a>
+  <nav aria-label="Site navigation">
+    <a id="header-sign-in" href="signin.html">Sign in</a>
+    <button id="sign-out" type="button" hidden>Sign out</button>
+    <details class="site-menu">
+      <summary aria-label="Open navigation menu"><span aria-hidden="true">☰</span></summary>
+      <div><a href="index.html">Card search</a><a href="collection.html">My Collection</a><a href="sets.html" aria-current="page">Sets</a><a href="profile.html">Profile</a></div>
+    </details>
+  </nav>
+</header>
+<main>
+  <h1>Sets</h1>
+  <p id="sets-status" role="status"></p>
+  <section aria-labelledby="tracked-sets-title">
+    <h2 id="tracked-sets-title">Tracked sets</h2>
+    <p id="tracked-sets-empty" role="status"></p>
+    <div id="tracked-set-list"></div>
+  </section>
+  <section aria-labelledby="untracked-sets-title">
+    <h2 id="untracked-sets-title">Untracked sets</h2>
+    <div class="set-filters">
+      <label>Set Name <input id="set-search" type="search" placeholder="ex. Topps Chrome"></label>
+      <label>Sport <select id="set-sport"><option value="">All sports</option></select></label>
+      <label>Release Year <select id="set-year"><option value="">All years</option></select></label>
+      <label>Sort By
+        <select id="sets-sort">
+          <option value="release">Release year (newest first)</option>
+          <option value="owned">Most collected</option>
+          <option value="relevant">Relevant to your collection</option>
+        </select>
+      </label>
+      <button type="button" id="reset-set-search">Reset all filters</button>
+    </div>
+    <p id="untracked-sets-empty" role="status"></p>
+    <div id="set-list"></div>
+  </section>
+</main>
+</body>
+</html>

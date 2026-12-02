@@ -1,0 +1,92 @@
+.site-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.site-brand, .site-header nav a { color: inherit; text-decoration: none; }
+.site-header nav { display: flex; align-items: center; gap: 8px; font-size: .9rem; text-transform: none; letter-spacing: normal; }
+#header-sign-in, .site-menu summary { display: block; border-radius: 6px; padding: 8px 12px; background: #224a76; color: white; }
+.site-menu { position: relative; margin: 0; padding: 0; border: 0; }
+.site-menu summary { list-style: none; }
+.site-menu summary::-webkit-details-marker { display: none; }
+.site-menu div { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; min-width: 10rem; border: 1px solid #bac7d8; border-radius: 6px; background: #fffef8; color: #172538; }
+.site-menu a { display: block; padding: 8px 12px; }
+.site-menu a:hover, .site-menu a:focus-visible { background: #dae8f6; }
+.site-header #header-sign-in, .site-header #sign-out, .site-menu summary {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 5.25rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid #224a76;
+  border-radius: 6px;
+  background: #224a76;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.site-header #header-sign-in:hover, .site-header #sign-out:hover, .site-menu summary:hover { background: #173553; }
+.site-menu summary { width: 4.5rem; }
+.site-header .header-profile {
+  display: grid; place-items: center; flex: 0 0 2.5rem; height: 2.5rem;
+  border: 1px solid #224a76; border-radius: 50%; background: #224a76; color: white;
+  font-weight: 700;
+}
+.site-header .header-profile-signed-in { background: #e8eff7; color: #224a76; }
+.site-header .header-profile:hover { background: #173553; color: white; }
+.header-profile-person {
+  position: relative; display: block; width: 18px; height: 19px;
+}
+.header-profile-person::before, .header-profile-person::after {
+  content: ""; position: absolute; left: 50%; transform: translateX(-50%); background: currentColor;
+}
+.header-profile-person::before { top: 1px; width: 8px; height: 8px; border-radius: 50%; }
+.header-profile-person::after { bottom: 1px; width: 16px; height: 8px; border-radius: 8px 8px 3px 3px; }
+.site-header .header-card-search { display: flex; position: relative; min-width: 0; gap: 4px; }
+.header-card-search input, .header-card-search button {
+  height: 2.5rem; padding: 0 8px; border: 1px solid #788ba2; border-radius: 6px; font: inherit;
+}
+.header-card-search input { width: clamp(100px, 19vw, 220px); min-width: 0; background: #fffef8; color: #172538; }
+.header-card-search button { background: #224a76; color: white; cursor: pointer; }
+.header-card-results {
+  position: absolute; z-index: 6; top: calc(100% + 6px); right: 0;
+  width: min(340px, calc(100vw - 32px)); max-height: 16rem; overflow: auto;
+  list-style: none; margin: 0; padding: 4px; border: 1px solid #bac7d8; border-radius: 6px;
+  background: #fffef8; color: #172538; white-space: normal;
+}
+.header-card-results a { display: grid; gap: 3px; padding: 8px; border-radius: 4px; overflow-wrap: anywhere; }
+.header-card-results a:is(:hover, :focus-visible) { background: #dae8f6; }
+@media (max-width: 620px) {
+  .site-header { flex-wrap: wrap; }
+  .site-header nav { width: 100%; flex-wrap: wrap; justify-content: flex-end; }
+  .site-header .header-card-search { order: 1; flex: 1 0 100%; }
+  .header-card-search input { flex: 1; width: auto; }
+}
+@media (max-width: 360px) {
+  .site-header nav { gap: 4px; }
+  .site-header #header-sign-in, .site-header #sign-out { width: 4.25rem; }
+  .site-header .site-menu summary { width: 2.75rem; }
+}
+
+.sale-list, #cards .sale-list { list-style: none; padding: 0; }
+.sale-list > li, #cards .sale-list > li {
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid #bac7d8;
+  border-radius: 6px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+:is(.search-flip-card, .collection-card, .owned-card-front, .set-card:has(> a)) {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  :is(.search-flip-card, .collection-card, .owned-card-front, .set-card:has(> a)):hover {
+    filter: brightness(.94);
+  }
+}
+
+:is(.search-flip-card, .collection-card, .owned-card-front):focus-visible,
+.set-card:has(> a:focus-visible) {
+  filter: brightness(.94);
+}

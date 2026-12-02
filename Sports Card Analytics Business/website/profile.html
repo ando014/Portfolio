@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile | Card Scout</title>
+<link rel="stylesheet" href="header.css">
+<style>
+:root { font-family: "Instrument Sans", system-ui, sans-serif; color: #172538; background: #f5f3e9; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+.site-header {
+  background: #14263f; color: #fff8e4; padding: 22px max(24px, calc((100vw - 880px)/2));
+  font-weight: 750; letter-spacing: .12em; text-transform: uppercase;
+}
+main { width: min(880px, calc(100% - 48px)); margin: 40px auto; }
+h1 { font: bold clamp(2.6rem, 7vw, 5rem)/1 Georgia, serif; margin: 0 0 20px; }
+.account-panel { padding: 16px; border: 1px solid #bac7d8; border-radius: 8px; background: #fffef8; }
+.account-panel h2 { margin-top: 0; }
+.account-panel dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; margin: 0; }
+.account-panel dl > div { padding: 12px; border-radius: 6px; background: #e8eff7; }
+.account-panel dt { font-weight: 700; }
+.account-panel dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.account-action { display: inline-block; padding: 8px 12px; border-radius: 6px; background: #224a76; color: white; text-decoration: none; }
+.account-action:hover { background: #173553; }
+.account-edit { margin-top: 16px; }
+.account-edit-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; }
+.account-edit label { display: grid; gap: 4px; font-weight: 650; }
+.account-edit input { width: 100%; min-width: 0; padding: 8px; border: 1px solid #788ba2; border-radius: 6px; font: inherit; }
+.account-edit input:read-only { color: #526176; background: #eef0f3; }
+.account-edit button { margin-top: 12px; border: 0; font: inherit; cursor: pointer; }
+.account-edit button:disabled { opacity: .65; cursor: default; }
+.account-edit [role="status"]:empty { display: none; }
+</style>
+<script src="connection.js" defer></script>
+<script src="session.js" defer></script>
+<script src="account-profile.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="site-brand" href="index.html">Card Scout</a>
+  <nav aria-label="Site navigation">
+    <a id="header-sign-in" href="signin.html?from=profile">Sign in</a>
+    <button id="sign-out" type="button" hidden>Sign out</button>
+    <details class="site-menu">
+      <summary aria-label="Open navigation menu"><span aria-hidden="true">☰</span></summary>
+      <div><a href="index.html">Card search</a><a href="collection.html">My Collection</a><a href="sets.html">Sets</a><a href="profile.html" aria-current="page">Profile</a></div>
+    </details>
+  </nav>
+</header>
+<main>
+  <h1>Profile</h1>
+  <p id="account-profile-status" role="status"></p>
+  <a class="account-action" id="profile-sign-in" href="signin.html?from=profile" hidden>Sign in</a>
+  <section class="account-panel" id="account-profile-details" aria-labelledby="account-profile-title" hidden>
+    <h2 id="account-profile-title">Account details</h2>
+    <dl>
+      <div id="account-name-row" hidden><dt>Display name</dt><dd id="account-name"></dd></div>
+      <div><dt>Sign-in email</dt><dd id="account-email-address"></dd></div>
+      <div><dt>Email verification</dt><dd id="account-verification"></dd></div>
+      <div><dt>Member since</dt><dd id="account-created"></dd></div>
+      <div><dt>Last sign-in</dt><dd id="account-last-login"></dd></div>
+    </dl>
+  </section>
+  <section class="account-panel account-edit" id="account-profile-edit" aria-labelledby="account-edit-title" hidden>
+    <h2 id="account-edit-title">Edit profile</h2>
+    <form id="account-edit-form">
+      <div class="account-edit-fields">
+        <label>First name <input id="account-first-name" autocomplete="given-name" maxlength="80" readonly></label>
+        <label>Last name <input id="account-last-name" autocomplete="family-name" maxlength="80" readonly></label>
+        <label>Username <input id="account-username" autocomplete="username" maxlength="40" readonly></label>
+      </div>
+      <button class="account-action" id="account-edit-button" type="button">Edit</button>
+      <button class="account-action" id="account-save-button" type="submit" hidden>Save profile</button>
+      <p id="account-save-status" role="status"></p>
+    </form>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,377 @@
+-- Base checklist cross-checked against the 300-card Topps product description.
+-- https://www.checklistinsider.com/2024-topps-chrome-baseball
+do $$
+declare
+  item record;
+  entry_id bigint;
+  catalog_card_id bigint;
+  set_key constant text := '2024-topps-chrome-baseball';
+begin
+  perform pg_advisory_xact_lock(hashtext('card-scout:2024-topps-chrome-baseball:122'));
+
+  create temporary table chrome_checklist (
+  number integer primary key check (number between 1 and 300),
+  player_slug text not null,
+  player_name text not null,
+  team_slug text not null,
+  team_name text not null
+  ) on commit drop;
+
+  insert into pg_temp.chrome_checklist values
+  (1, 'shohei-ohtani', 'Shohei Ohtani', 'los-angeles-dodgers', 'Los Angeles Dodgers'),
+  (2, 'colt-keith', 'Colt Keith', 'detroit-tigers', 'Detroit Tigers'),
+  (3, 'corbin-burnes', 'Corbin Burnes', 'baltimore-orioles', 'Baltimore Orioles'),
+  (4, 'freddie-freeman', 'Freddie Freeman', 'los-angeles-dodgers', 'Los Angeles Dodgers'),
+  (5, 'lawrence-butler', 'Lawrence Butler', 'oakland-athletics', 'Oakland Athletics'),
+  (6, 'eury-perez', 'Eury Pérez', 'miami-marlins', 'Miami Marlins'),
+  (7, 'mj-melendez', 'MJ Melendez', 'kansas-city-royals', 'Kansas City Royals'),
+  (8, 'tristan-gray', 'Tristan Gray', 'tampa-bay-rays', 'Tampa Bay Rays'),
+  (9, 'ozzie-albies', 'Ozzie Albies', 'atlanta-braves', 'Atlanta Braves'),
+  (10, 'byron-buxton', 'Byron Buxton', 'minnesota-twins', 'Minnesota Twins'),
+  (11, 'alex-verdugo', 'Alex Verdugo', 'yankees', 'New York Yankees'),
+  (12, 'manny-machado', 'Manny Machado', 'san-diego-padres', 'San Diego Padres'),
+  (13, 'seiya-suzuki', 'Seiya Suzuki', 'chicago-cubs', 'Chicago Cubs'),
+  (14, 'j-p-crawford', 'J.P. Crawford', 'seattle-mariners', 'Seattle Mariners'),
+  (15, 'gavin-williams', 'Gavin Williams', 'cleveland-guardians', 'Cleveland Guardians'),
+  (16, 'pete-crow-armstrong', 'Pete Crow-Armstrong', 'chicago-cubs', 'Chicago Cubs'),
+  (17, 'brett-baty', 'Brett Baty', 'new-york-mets', 'New York Mets'),
+  (18, 'yoshinobu-yamamoto', 'Yoshinobu Yamamoto', 'los-angeles-dodgers', 'Los Angeles Dodgers'),
+  (19, 'aj-smith-shawver', 'AJ Smith-Shawver', 'atlanta-braves', 'Atlanta Braves'),
+  (20, 'connor-phillips', 'Connor Phillips', 'cincinnati-reds', 'Cincinnati Reds'),
+  (21, 'gabriel-moreno', 'Gabriel Moreno', 'arizona-diamondbacks', 'Arizona Diamondbacks'),
+  (22, 'wade-meckler', 'Wade Meckler', 'san-francisco-giants', 'San Francisco Giants'),
+  (23, 'matt-olson', 'Matt Olson', 'atlanta-braves', 'Atlanta Braves'),
+  (24, 'william-contreras', 'William Contreras', 'milwaukee-brewers', 'Milwaukee Brewers'),
+  (25, 'zack-wheeler', 'Zack Wheeler', 'philadelphia-phillies', 'Philadelphia Phillies'),
+  (26, 'spencer-horwitz', 'Spencer Horwitz', 'toronto-blue-jays', 'Toronto Blue Jays'),
+  (27, 'bo-bichette', 'Bo Bichette', 'toronto-blue-jays', 'Toronto Blue Jays'),
+  (28, 'ronny-mauricio', 'Ronny Mauricio', 'new-york-mets', 'New York Mets'),
+  (29, 'jose-tena', 'José Tena', 'cleveland-guardians', 'Cleveland Guardians'),
+  (30, 'steven-kwan', 'Steven Kwan', 'cleveland-guardians', 'Cleveland Guardians'),
+  (31, 'kodai-senga', 'Kodai Senga', 'new-york-mets', 'New York Mets'),
+  (32, 'xander-bogaerts', 'Xander Bogaerts', 'san-diego-padres', 'San Diego Padres'),
+  (33, 'andrew-benintendi', 'Andrew Benintendi', 'chicago-white-sox', 'Chicago White Sox'),
+  (34, 'alika-williams', 'Alika Williams', 'pittsburgh-pirates', 'Pittsburgh Pirates'),
+  (35, 'ketel-marte', 'Ketel Marte', 'arizona-diamondbacks', 'Arizona Diamondbacks'),
+  (36, 'gunnar-henderson', 'Gunnar Henderson', 'baltimore-orioles', 'Baltimore Orioles'),
+  (37, 'max-scherzer', 'Max Scherzer', 'rangers', 'Texas Rangers'),
+  (38, 'triston-casas', 'Triston Casas', 'boston-red-sox', 'Boston Red Sox'),
+  (39, 'sal-frelick', 'Sal Frelick', 'milwaukee-brewers', 'Milwaukee Brewers'),
+  (40, 'reese-olson', 'Reese Olson', 'detroit-tigers', 'Detroit Tigers'),
+  (41, 'osleivis-basabe', 'Osleivis Basabe', 'tampa-bay-rays', 'Tampa Bay Rays'),
+  (42, 'jackson-rutledge', 'Jackson Rutledge', 'washington-nationals', 'Washington Nationals'),
+  (43, 'paul-blackburn', 'Paul Blackburn', 'oakland-athletics', 'Oakland Athletics'),
+  (44, 'elly-de-la-cruz', 'Elly De La Cruz', 'cincinnati-reds', 'Cincinnati Reds'),
+  (45, 'grant-hartwig', 'Grant Hartwig', 'new-york-mets', 'New York Mets'),
+  (46, 'dane-myers', 'Dane Myers', 'miami-marlins', 'Miami Marlins'),
+  (47, 'chris-murphy', 'Chris Murphy', 'boston-red-sox', 'Boston Red Sox'),
+  (48, 'matt-mclain', 'Matt McLain', 'cincinnati-reds', 'Cincinnati Reds'),
+  (49, 'david-hamilton', 'David Hamilton', 'boston-red-sox', 'Boston Red Sox'),
+  (50, 'aaron-judge', 'Aaron Judge', 'yankees', 'New York Yankees'),
+  (51, 'mickey-moniak', 'Mickey Moniak', 'angels', 'Los Angeles Angels'),
+  (52, 'michael-harris-ii', 'Michael Harris II', 'atlanta-braves', 'Atlanta Braves'),
+  (53, 'alex-bregman', 'Alex Bregman', 'houston-astros', 'Houston Astros'),
+  (54, 'tyler-glasnow', 'Tyler Glasnow', 'los-angeles-dodgers', 'Los Angeles Dodgers'),
+  (55, 'quinn-priester', 'Quinn Priester', 'pittsburgh-pirates', 'Pittsburgh Pirates'),
+  (56, 'jack-flaherty', 'Jack Flaherty', 'detroit-tigers', 'Detroit Tigers'),
+  (57, 'teoscar-hernandez', 'Teoscar Hernández', 'los-angeles-dodgers', 'Los Angeles Dodgers'),
+  (58, 'jose-altuve', 'Jose Altuve', 'houston-astros', 'Houston Astros'),
+  (59, 'lourdes-gurriel-jr', 'Lourdes Gurriel Jr.', 'arizona-diamondbacks', 'Arizona Diamondbacks'),
+  (60, 'david-bednar', 'David Bednar', 'pittsburgh-pirates', 'Pittsburgh Pirates'),
+  (61, 'anthony-rendon', 'Anthony Rendon', 'angels', 'Los Angeles Angels'),
+  (62, 'bryce-harper', 'Bryce Harper', 'philadelphia-phillies', 'Philadelphia Phillies'),
+  (63, 'masataka-yoshida', 'Masataka Yoshida', 'boston-red-sox', 'Boston Red Sox'),
+  (64, 'keibert-ruiz', 'Keibert Ruiz', 'washington-nationals', 'Washington Nationals'),
+  (65, 'christian-encarnacion-strand', 'Christian Encarnacion-Strand', 'cincinnati-reds', 'Cincinnati Reds'),
+  (66, 'lane-thomas', 'Lane Thomas', 'washington-nationals', 'Washington Nationals'),
+  (67, 'jordan-wicks', 'Jordan Wicks', 'chicago-cubs', 'Chicago Cubs'),
+  (68, 'james-outman', 'James Outman', 'los-angeles-dodgers', 'Los Angeles Dodgers'),
+  (69, 'kyle-bradish', 'Kyle Bradish', 'baltimore-orioles', 'Baltimore Orioles'),
+  (70, 'jazz-chisholm-jr', 'Jazz Chisholm Jr.', 'miami-marlins', 'Miami Marlins'),
+  (71, 'kyle-schwarber', 'Kyle Schwarber', 'philadelphia-phillies', 'Philadelphia Phillies'),
+  (72, 'nick-gonzales', 'Nick Gonzales', 'pittsburgh-pirates', 'Pittsburgh Pirates'),
+  (73, 'spencer-torkelson', 'Spencer Torkelson', 'detroit-tigers', 'Detroit Tigers'),
+  (74, 'jonathan-ornelas', 'Jonathan Ornelas', 'rangers', 'Texas Rangers'),
+  (75, 'bryce-jarvis', 'Bryce Jarvis', 'arizona-diamondbacks', 'Arizona Diamondbacks'),
+  (76, 'isaiah-campbell', 'Isaiah Campbell', 'boston-red-sox', 'Boston Red Sox'),
+  (77, 'slade-cecconi', 'Slade Cecconi', 'arizona-diamondbacks', 'Arizona Diamondbacks'),
+  (78, 'vladimir-guerrero-jr', 'Vladimir Guerrero Jr.', 'toronto-blue-jays', 'Toronto Blue Jays'),
+  (79, 'jared-triolo', 'Jared Triolo', 'pittsburgh-pirates', 'Pittsburgh Pirates'),
+  (80, 'adley-rutschman', 'Adley Rutschman', 'baltimore-orioles', 'Baltimore Orioles'),
+  (81, 'matt-chapman', 'Matt Chapman', 'san-francisco-giants', 'San Francisco Giants'),
+  (82, 'cedric-mullins', 'Cedric Mullins', 'baltimore-orioles', 'Baltimore Orioles'),
+  (83, 'taj-bradley', 'Taj Bradley', 'tampa-bay-rays', 'Tampa Bay Rays'),
+  (84, 'austin-riley', 'Austin Riley', 'atlanta-braves', 'Atlanta Braves'),
+  (85, 'drew-millas', 'Drew Millas', 'washington-nationals', 'Washington Nationals'),
+  (86, 'luis-robert-jr', 'Luis Robert Jr.', 'chicago-white-sox', 'Chicago White Sox'),
+  (87, 'mike-yastrzemski', 'Mike Yastrzemski', 'san-francisco-giants', 'San Francisco Giants'),
+  (88, 'jackson-holliday', 'Jackson Holliday', 'baltimore-orioles', 'Baltimore Orioles'),
+  (89, 'jasson-dominguez', 'Jasson Domínguez', 'yankees', 'New York Yankees'),
+  (90, 'paul-goldschmidt', 'Paul Goldschmidt', 'st-louis-cardinals', 'St. Louis Cardinals'),
+  (91, 'joe-boyle', 'Joe Boyle', 'oakland-athletics', 'Oakland Athletics'),
+  (92, 'jacob-amaya', 'Jacob Amaya', 'miami-marlins', 'Miami Marlins'),
+  (93, 'rafael-devers', 'Rafael Devers', 'boston-red-sox', 'Boston Red Sox'),
+  (94, 'mackenzie-gore', 'MacKenzie Gore', 'washington-nationals', 'Washington Nationals'),
+  (95, 'irving-lopez', 'Irving Lopez', 'st-louis-cardinals', 'St. Louis Cardinals'),
+  (96, 'jared-jones', 'Jared Jones', 'pittsburgh-pirates', 'Pittsburgh Pirates'),
+  (97, 'nolan-gorman', 'Nolan Gorman', 'st-louis-cardinals', 'St. Louis Cardinals'),
+  (98, 'oneil-cruz', 'Oneil Cruz', 'pittsburgh-pirates', 'Pittsburgh Pirates'),
+  (99, 'hunter-goodman', 'Hunter Goodman', 'colorado-rockies', 'Colorado Rockies'),
+  (100, 'corey-seager', 'Corey Seager', 'rangers', 'Texas Rangers'),
+  (101, 'riley-greene', 'Riley Greene', 'detroit-tigers', 'Detroit Tigers'),
+  (102, 'marcus-semien', 'Marcus Semien', 'rangers', 'Texas Rangers'),
+  (103, 'devin-williams', 'Devin Williams', 'milwaukee-brewers', 'Milwaukee Brewers'),
+  (104, 'spencer-steer', 'Spencer Steer', 'cincinnati-reds', 'Cincinnati Reds'),
+  (105, 'ezequiel-tovar', 'Ezequiel Tovar', 'colorado-rockies', 'Colorado Rockies'),
+  (106, 'robbie-ray', 'Robbie Ray', 'san-francisco-giants', 'San Francisco Giants'),
+  (107, 'yandy-diaz', 'Yandy Díaz', 'tampa-bay-rays', 'Tampa Bay Rays'),
+  (108, 'jake-burger', 'Jake Burger', 'miami-marlins', 'Miami Marlins'),
+  (109, 'javier-baez', 'Javier Báez', 'detroit-tigers', 'Detroit Tigers'),
+  (110, 'clayton-kershaw', 'Clayton Kershaw', 'los-angeles-dodgers', 'Los Angeles Dodgers'),
+  (111, 'jack-leiter', 'Jack Leiter', 'rangers', 'Texas Rangers'),
+  (112, 'kyle-tucker', 'Kyle Tucker', 'houston-astros', 'Houston Astros'),
+  (113, 'brayan-rocchio', 'Brayan Rocchio', 'cleveland-guardians', 'Cleveland Guardians'),
+  (114, 'adolis-garcia', 'Adolis García', 'rangers', 'Texas Rangers'),
+  (115, 'jose-rodriguez', 'José Rodríguez', 'chicago-white-sox', 'Chicago White Sox'),
+  (116, 'yuki-matsui', 'Yuki Matsui', 'san-diego-padres', 'San Diego Padres'),
+  (117, 'salvador-perez', 'Salvador Perez', 'kansas-city-royals', 'Kansas City Royals'),
+  (118, 'ceddanne-rafaela', 'Ceddanne Rafaela', 'boston-red-sox', 'Boston Red Sox'),
+  (119, 'cal-raleigh', 'Cal Raleigh', 'seattle-mariners', 'Seattle Mariners'),
+  (120, 'bobby-witt-jr', 'Bobby Witt Jr.', 'kansas-city-royals', 'Kansas City Royals'),
+  (121, 'shota-imanaga', 'Shota Imanaga', 'chicago-cubs', 'Chicago Cubs'),
+  (122, 'wyatt-langford', 'Wyatt Langford', 'rangers', 'Texas Rangers'),
+  (123, 'zach-neto', 'Zach Neto', 'angels', 'Los Angeles Angels'),
+  (124, 'andrew-mccutchen', 'Andrew McCutchen', 'pittsburgh-pirates', 'Pittsburgh Pirates'),
+  (125, 'eloy-jimenez', 'Eloy Jiménez', 'chicago-white-sox', 'Chicago White Sox'),
+  (126, 'willy-adames', 'Willy Adames', 'milwaukee-brewers', 'Milwaukee Brewers'),
+  (127, 'anthony-rizzo', 'Anthony Rizzo', 'yankees', 'New York Yankees'),
+  (128, 'ryan-pepiot', 'Ryan Pepiot', 'tampa-bay-rays', 'Tampa Bay Rays'),
+  (129, 'luis-castillo', 'Luis Castillo', 'seattle-mariners', 'Seattle Mariners'),
+  (130, 'yennier-cano', 'Yennier Cano', 'baltimore-orioles', 'Baltimore Orioles'),
+  (131, 'tyler-fitzgerald', 'Tyler Fitzgerald', 'san-francisco-giants', 'San Francisco Giants'),
+  (132, 'luken-baker', 'Luken Baker', 'st-louis-cardinals', 'St. Louis Cardinals'),
+  (133, 'dominic-canzone', 'Dominic Canzone', 'seattle-mariners', 'Seattle Mariners'),
+  (134, 'george-springer', 'George Springer', 'toronto-blue-jays', 'Toronto Blue Jays'),
+  (135, 'shane-mcclanahan', 'Shane McClanahan', 'tampa-bay-rays', 'Tampa Bay Rays'),
+  (136, 'evan-carter', 'Evan Carter', 'rangers', 'Texas Rangers'),
+  (137, 'francisco-lindor', 'Francisco Lindor', 'new-york-mets', 'New York Mets'),
+  (138, 'sandy-alcantara', 'Sandy Alcantara', 'miami-marlins', 'Miami Marlins'),
+  (139, 'brenton-doyle', 'Brenton Doyle', 'colorado-rockies', 'Colorado Rockies'),
+  (140, 'daulton-varsho', 'Daulton Varsho', 'toronto-blue-jays', 'Toronto Blue Jays'),
+  (141, 'nico-hoerner', 'Nico Hoerner', 'chicago-cubs', 'Chicago Cubs'),
+  (142, 'heston-kjerstad', 'Heston Kjerstad', 'baltimore-orioles', 'Baltimore Orioles'),
+  (143, 'sonny-gray', 'Sonny Gray', 'st-louis-cardinals', 'St. Louis Cardinals'),
+  (144, 'chris-sale', 'Chris Sale', 'atlanta-braves', 'Atlanta Braves'),
+  (145, 'jordyn-adams', 'Jordyn Adams', 'angels', 'Los Angeles Angels'),
+  (146, 'bryan-reynolds', 'Bryan Reynolds', 'pittsburgh-pirates', 'Pittsburgh Pirates'),
+  (147, 'zac-gallen', 'Zac Gallen', 'arizona-diamondbacks', 'Arizona Diamondbacks'),
+  (148, 'tyler-cropley', 'Tyler Cropley', 'kansas-city-royals', 'Kansas City Royals'),
+  (149, 'shane-bieber', 'Shane Bieber', 'cleveland-guardians', 'Cleveland Guardians'),
+  (150, 'juan-soto', 'Juan Soto', 'yankees', 'New York Yankees'),
+  (151, 'kyren-paris', 'Kyren Paris', 'angels', 'Los Angeles Angels'),
+  (152, 'edouard-julien', 'Edouard Julien', 'minnesota-twins', 'Minnesota Twins'),
+  (153, 'randy-arozarena', 'Randy Arozarena', 'tampa-bay-rays', 'Tampa Bay Rays'),
+  (154, 'andrew-abbott', 'Andrew Abbott', 'cincinnati-reds', 'Cincinnati Reds'),
+  (155, 'zach-remillard', 'Zach Remillard', 'chicago-white-sox', 'Chicago White Sox'),
+  (156, 'carlos-correa', 'Carlos Correa', 'minnesota-twins', 'Minnesota Twins'),
+  (157, 'charlie-blackmon', 'Charlie Blackmon', 'colorado-rockies', 'Colorado Rockies'),
+  (158, 'bo-naylor', 'Bo Naylor', 'cleveland-guardians', 'Cleveland Guardians'),
+  (159, 'justin-martinez', 'Justin Martinez', 'arizona-diamondbacks', 'Arizona Diamondbacks'),
+  (160, 'yoendrys-gomez', 'Yoendrys Gómez', 'yankees', 'New York Yankees'),
+  (161, 'jackson-chourio', 'Jackson Chourio', 'milwaukee-brewers', 'Milwaukee Brewers'),
+  (162, 'josh-hader', 'Josh Hader', 'houston-astros', 'Houston Astros'),
+  (163, 'jonny-deluca', 'Jonny Deluca', 'tampa-bay-rays', 'Tampa Bay Rays'),
+  (164, 'gerrit-cole', 'Gerrit Cole', 'yankees', 'New York Yankees'),
+  (165, 'wilyer-abreu', 'Wilyer Abreu', 'boston-red-sox', 'Boston Red Sox'),
+  (166, 'emmanuel-clase', 'Emmanuel Clase', 'cleveland-guardians', 'Cleveland Guardians'),
+  (167, 'carson-spiers', 'Carson Spiers', 'cincinnati-reds', 'Cincinnati Reds'),
+  (168, 'logan-webb', 'Logan Webb', 'san-francisco-giants', 'San Francisco Giants'),
+  (169, 'trea-turner', 'Trea Turner', 'philadelphia-phillies', 'Philadelphia Phillies'),
+  (170, 'yordan-alvarez', 'Yordan Alvarez', 'houston-astros', 'Houston Astros'),
+  (171, 'joey-votto', 'Joey Votto', 'toronto-blue-jays', 'Toronto Blue Jays'),
+  (172, 'bryan-woo', 'Bryan Woo', 'seattle-mariners', 'Seattle Mariners'),
+  (173, 'jose-ramirez', 'José Ramírez', 'cleveland-guardians', 'Cleveland Guardians'),
+  (174, 'alexander-canario', 'Alexander Canario', 'chicago-cubs', 'Chicago Cubs'),
+  (175, 'jose-fermin', 'José Fermín', 'st-louis-cardinals', 'St. Louis Cardinals'),
+  (176, 'forrest-wall', 'Forrest Wall', 'atlanta-braves', 'Atlanta Braves'),
+  (177, 'noelvi-marte', 'Noelvi Marte', 'cincinnati-reds', 'Cincinnati Reds'),
+  (178, 'andrew-saalfrank', 'Andrew Saalfrank', 'arizona-diamondbacks', 'Arizona Diamondbacks'),
+  (179, 'kris-bryant', 'Kris Bryant', 'colorado-rockies', 'Colorado Rockies'),
+  (180, 'orion-kerkering', 'Orion Kerkering', 'philadelphia-phillies', 'Philadelphia Phillies'),
+  (181, 'seth-lugo', 'Seth Lugo', 'kansas-city-royals', 'Kansas City Royals'),
+  (182, 'coco-montes', 'Coco Montes', 'colorado-rockies', 'Colorado Rockies'),
+  (183, 'nick-loftin', 'Nick Loftin', 'kansas-city-royals', 'Kansas City Royals'),
+  (184, 'ian-happ', 'Ian Happ', 'chicago-cubs', 'Chicago Cubs'),
+  (185, 'jonathan-india', 'Jonathan India', 'cincinnati-reds', 'Cincinnati Reds'),
+  (186, 'cole-ragans', 'Cole Ragans', 'kansas-city-royals', 'Kansas City Royals'),
+  (187, 'steven-cruz', 'Steven Cruz', 'kansas-city-royals', 'Kansas City Royals'),
+  (188, 'francisco-alvarez', 'Francisco Alvarez', 'new-york-mets', 'New York Mets'),
+  (189, 'masyn-winn', 'Masyn Winn', 'st-louis-cardinals', 'St. Louis Cardinals'),
+  (190, 'jj-bleday', 'JJ Bleday', 'oakland-athletics', 'Oakland Athletics'),
+  (191, 'kyle-harrison', 'Kyle Harrison', 'san-francisco-giants', 'San Francisco Giants'),
+  (192, 'joe-musgrove', 'Joe Musgrove', 'san-diego-padres', 'San Diego Padres'),
+  (193, 'grae-kessinger', 'Grae Kessinger', 'houston-astros', 'Houston Astros'),
+  (194, 'patrick-bailey', 'Patrick Bailey', 'san-francisco-giants', 'San Francisco Giants'),
+  (195, 'drew-rom', 'Drew Rom', 'st-louis-cardinals', 'St. Louis Cardinals'),
+  (196, 'kerry-carpenter', 'Kerry Carpenter', 'detroit-tigers', 'Detroit Tigers'),
+  (197, 'darius-vines', 'Darius Vines', 'atlanta-braves', 'Atlanta Braves'),
+  (198, 'jordan-balazovic', 'Jordan Balazovic', 'minnesota-twins', 'Minnesota Twins'),
+  (199, 'logan-o-hoppe', 'Logan O''Hoppe', 'angels', 'Los Angeles Angels'),
+  (200, 'mike-trout', 'Mike Trout', 'angels', 'Los Angeles Angels'),
+  (201, 'jung-hoo-lee', 'Jung Hoo Lee', 'san-francisco-giants', 'San Francisco Giants'),
+  (202, 'zack-greinke', 'Zack Greinke', 'kansas-city-royals', 'Kansas City Royals'),
+  (203, 'yainer-diaz', 'Yainer Díaz', 'houston-astros', 'Houston Astros'),
+  (204, 'tim-anderson', 'Tim Anderson', 'miami-marlins', 'Miami Marlins'),
+  (205, 'shea-langeliers', 'Shea Langeliers', 'oakland-athletics', 'Oakland Athletics'),
+  (206, 'alex-kirilloff', 'Alex Kirilloff', 'minnesota-twins', 'Minnesota Twins'),
+  (207, 'jackson-merrill', 'Jackson Merrill', 'san-diego-padres', 'San Diego Padres'),
+  (208, 'keaton-winn', 'Keaton Winn', 'san-francisco-giants', 'San Francisco Giants'),
+  (209, 'curtis-mead', 'Curtis Mead', 'tampa-bay-rays', 'Tampa Bay Rays'),
+  (210, 'marco-luciano', 'Marco Luciano', 'san-francisco-giants', 'San Francisco Giants'),
+  (211, 'owen-white', 'Owen White', 'rangers', 'Texas Rangers'),
+  (212, 'jordan-walker', 'Jordan Walker', 'st-louis-cardinals', 'St. Louis Cardinals'),
+  (213, 'junior-caminero', 'Junior Caminero', 'tampa-bay-rays', 'Tampa Bay Rays'),
+  (214, 'josh-jung', 'Josh Jung', 'rangers', 'Texas Rangers'),
+  (215, 'nolan-arenado', 'Nolan Arenado', 'st-louis-cardinals', 'St. Louis Cardinals'),
+  (216, 'luis-arraez', 'Luis Arraez', 'san-diego-padres', 'San Diego Padres'),
+  (217, 'royce-lewis', 'Royce Lewis', 'minnesota-twins', 'Minnesota Twins'),
+  (218, 'blake-snell', 'Blake Snell', 'san-francisco-giants', 'San Francisco Giants'),
+  (219, 'nick-castellanos', 'Nick Castellanos', 'philadelphia-phillies', 'Philadelphia Phillies'),
+  (220, 'casey-schmitt', 'Casey Schmitt', 'san-francisco-giants', 'San Francisco Giants'),
+  (221, 'emmet-sheehan', 'Emmet Sheehan', 'los-angeles-dodgers', 'Los Angeles Dodgers'),
+  (222, 'lamonte-wade-jr', 'LaMonte Wade Jr.', 'san-francisco-giants', 'San Francisco Giants'),
+  (223, 'jorge-soler', 'Jorge Soler', 'san-francisco-giants', 'San Francisco Giants'),
+  (224, 'dylan-cease', 'Dylan Cease', 'san-diego-padres', 'San Diego Padres'),
+  (225, 'jacob-lopez', 'Jacob Lopez', 'tampa-bay-rays', 'Tampa Bay Rays'),
+  (226, 'trey-cabbage', 'Trey Cabbage', 'angels', 'Los Angeles Angels'),
+  (227, 'andre-lipcius', 'Andre Lipcius', 'detroit-tigers', 'Detroit Tigers'),
+  (228, 'jacob-degrom', 'Jacob deGrom', 'rangers', 'Texas Rangers'),
+  (229, 'jordan-lawlar', 'Jordan Lawlar', 'arizona-diamondbacks', 'Arizona Diamondbacks'),
+  (230, 'lyon-richardson', 'Lyon Richardson', 'cincinnati-reds', 'Cincinnati Reds'),
+  (231, 'dansby-swanson', 'Dansby Swanson', 'chicago-cubs', 'Chicago Cubs'),
+  (232, 'cody-bellinger', 'Cody Bellinger', 'chicago-cubs', 'Chicago Cubs'),
+  (233, 'brandon-nimmo', 'Brandon Nimmo', 'new-york-mets', 'New York Mets'),
+  (234, 'willson-contreras', 'Willson Contreras', 'st-louis-cardinals', 'St. Louis Cardinals'),
+  (235, 'eduardo-rodriguez', 'Eduardo Rodriguez', 'arizona-diamondbacks', 'Arizona Diamondbacks'),
+  (236, 'anthony-volpe', 'Anthony Volpe', 'yankees', 'New York Yankees'),
+  (237, 'yu-darvish', 'Yu Darvish', 'san-diego-padres', 'San Diego Padres'),
+  (238, 'everson-pereira', 'Everson Pereira', 'yankees', 'New York Yankees'),
+  (239, 'jeimer-candelario', 'Jeimer Candelario', 'cincinnati-reds', 'Cincinnati Reds'),
+  (240, 'nolan-jones', 'Nolan Jones', 'colorado-rockies', 'Colorado Rockies'),
+  (241, 'esteury-ruiz', 'Esteury Ruiz', 'oakland-athletics', 'Oakland Athletics'),
+  (242, 'joey-meneses', 'Joey Meneses', 'washington-nationals', 'Washington Nationals'),
+  (243, 'samad-taylor', 'Samad Taylor', 'kansas-city-royals', 'Kansas City Royals'),
+  (244, 'jeremy-pena', 'Jeremy Peña', 'houston-astros', 'Houston Astros'),
+  (245, 'emerson-hancock', 'Emerson Hancock', 'seattle-mariners', 'Seattle Mariners'),
+  (246, 'maikel-garcia', 'Maikel Garcia', 'kansas-city-royals', 'Kansas City Royals'),
+  (247, 'cj-abrams', 'CJ Abrams', 'washington-nationals', 'Washington Nationals'),
+  (248, 'justin-turner', 'Justin Turner', 'toronto-blue-jays', 'Toronto Blue Jays'),
+  (249, 'allan-winans', 'Allan Winans', 'atlanta-braves', 'Atlanta Braves'),
+  (250, 'ronald-acuna-jr', 'Ronald Acuña Jr.', 'atlanta-braves', 'Atlanta Braves'),
+  (251, 'victor-scott', 'Victor Scott', 'st-louis-cardinals', 'St. Louis Cardinals'),
+  (252, 'nathaniel-lowe', 'Nathaniel Lowe', 'rangers', 'Texas Rangers'),
+  (253, 'christian-yelich', 'Christian Yelich', 'milwaukee-brewers', 'Milwaukee Brewers'),
+  (254, 'brandon-walter', 'Brandon Walter', 'boston-red-sox', 'Boston Red Sox'),
+  (255, 'sean-murphy', 'Sean Murphy', 'atlanta-braves', 'Atlanta Braves'),
+  (256, 'michael-conforto', 'Michael Conforto', 'san-francisco-giants', 'San Francisco Giants'),
+  (257, 'starling-marte', 'Starling Marte', 'new-york-mets', 'New York Mets'),
+  (258, 'justin-steele', 'Justin Steele', 'chicago-cubs', 'Chicago Cubs'),
+  (259, 'andres-gimenez', 'Andrés Giménez', 'cleveland-guardians', 'Cleveland Guardians'),
+  (260, 'henry-davis', 'Henry Davis', 'pittsburgh-pirates', 'Pittsburgh Pirates'),
+  (261, 'j-t-realmuto', 'J.T. Realmuto', 'philadelphia-phillies', 'Philadelphia Phillies'),
+  (262, 'aaron-nola', 'Aaron Nola', 'philadelphia-phillies', 'Philadelphia Phillies'),
+  (263, 'fernando-tatis-jr', 'Fernando Tatis Jr.', 'san-diego-padres', 'San Diego Padres'),
+  (264, 'jacob-young', 'Jacob Young', 'washington-nationals', 'Washington Nationals'),
+  (265, 'ryan-mountcastle', 'Ryan Mountcastle', 'baltimore-orioles', 'Baltimore Orioles'),
+  (266, 'cade-marlowe', 'Cade Marlowe', 'seattle-mariners', 'Seattle Mariners'),
+  (267, 'corbin-carroll', 'Corbin Carroll', 'arizona-diamondbacks', 'Arizona Diamondbacks'),
+  (268, 'grayson-rodriguez', 'Grayson Rodriguez', 'baltimore-orioles', 'Baltimore Orioles'),
+  (269, 'pete-alonso', 'Pete Alonso', 'new-york-mets', 'New York Mets'),
+  (270, 'luis-matos', 'Luis Matos', 'san-francisco-giants', 'San Francisco Giants'),
+  (271, 'parker-meadows', 'Parker Meadows', 'detroit-tigers', 'Detroit Tigers'),
+  (272, 'brice-turang', 'Brice Turang', 'milwaukee-brewers', 'Milwaukee Brewers'),
+  (273, 'johan-rojas', 'Johan Rojas', 'philadelphia-phillies', 'Philadelphia Phillies'),
+  (274, 'nolan-schanuel', 'Nolan Schanuel', 'angels', 'Los Angeles Angels'),
+  (275, 'giancarlo-stanton', 'Giancarlo Stanton', 'yankees', 'New York Yankees'),
+  (276, 'abner-uribe', 'Abner Uribe', 'milwaukee-brewers', 'Milwaukee Brewers'),
+  (277, 'jordan-westburg', 'Jordan Westburg', 'baltimore-orioles', 'Baltimore Orioles'),
+  (278, 'colton-cowser', 'Colton Cowser', 'baltimore-orioles', 'Baltimore Orioles'),
+  (279, 'trevor-story', 'Trevor Story', 'boston-red-sox', 'Boston Red Sox'),
+  (280, 'gleyber-torres', 'Gleyber Torres', 'yankees', 'New York Yankees'),
+  (281, 'austin-wells', 'Austin Wells', 'yankees', 'New York Yankees'),
+  (282, 'zack-gelof', 'Zack Gelof', 'oakland-athletics', 'Oakland Athletics'),
+  (283, 'nathan-eovaldi', 'Nathan Eovaldi', 'rangers', 'Texas Rangers'),
+  (284, 'ryan-noda', 'Ryan Noda', 'oakland-athletics', 'Oakland Athletics'),
+  (285, 'ke-bryan-hayes', 'Ke''Bryan Hayes', 'pittsburgh-pirates', 'Pittsburgh Pirates'),
+  (286, 'brandon-lowe', 'Brandon Lowe', 'tampa-bay-rays', 'Tampa Bay Rays'),
+  (287, 'elias-diaz', 'Elias Díaz', 'colorado-rockies', 'Colorado Rockies'),
+  (288, 'geraldo-perdomo', 'Geraldo Perdomo', 'arizona-diamondbacks', 'Arizona Diamondbacks'),
+  (289, 'jeff-mcneil', 'Jeff McNeil', 'new-york-mets', 'New York Mets'),
+  (290, 'davis-schneider', 'Davis Schneider', 'toronto-blue-jays', 'Toronto Blue Jays'),
+  (291, 'justin-verlander', 'Justin Verlander', 'houston-astros', 'Houston Astros'),
+  (292, 'christopher-morel', 'Christopher Morel', 'chicago-cubs', 'Chicago Cubs'),
+  (293, 'will-smith', 'Will Smith', 'los-angeles-dodgers', 'Los Angeles Dodgers'),
+  (294, 'j-p-martinez', 'J.P. Martínez', 'atlanta-braves', 'Atlanta Braves'),
+  (295, 'endy-rodriguez', 'Endy Rodríguez', 'pittsburgh-pirates', 'Pittsburgh Pirates'),
+  (296, 'mookie-betts', 'Mookie Betts', 'los-angeles-dodgers', 'Los Angeles Dodgers'),
+  (297, 'kody-funderburk', 'Kody Funderburk', 'minnesota-twins', 'Minnesota Twins'),
+  (298, 'tyler-soderstrom', 'Tyler Soderstrom', 'oakland-athletics', 'Oakland Athletics'),
+  (299, 'ryan-mcmahon', 'Ryan McMahon', 'colorado-rockies', 'Colorado Rockies'),
+  (300, 'julio-rodriguez', 'Julio Rodríguez', 'seattle-mariners', 'Seattle Mariners');
+
+  insert into public.sports values ('baseball', 'Baseball') on conflict (slug) do nothing;
+  insert into public.manufacturers values ('topps', 'Topps') on conflict (slug) do nothing;
+  insert into public.card_sets (slug, sport, manufacturer, release_year, name)
+  values ('2024-topps-chrome-baseball', 'baseball', 'topps', 2024, 'Topps Chrome Baseball')
+  on conflict (slug) do nothing;
+  insert into public.teams (slug, sport, league, name)
+  select distinct team_slug, 'baseball', 'MLB', team_name from pg_temp.chrome_checklist
+  on conflict (slug) do nothing;
+  insert into public.players (slug, sport, name)
+  select distinct player_slug, 'baseball', player_name from pg_temp.chrome_checklist
+  on conflict (slug) do nothing;
+
+  if (select count(*) from pg_temp.chrome_checklist) <> 300 then
+    raise exception 'Expected exactly 300 checklist entries';
+  end if;
+
+  for item in select * from pg_temp.chrome_checklist order by number loop
+    select id, card_id into entry_id, catalog_card_id
+    from public.checklist_entries
+    where set_slug = set_key and card_number = item.number::text;
+
+    if entry_id is null then
+      insert into public.cards (sport, title) values ('baseball', item.player_name)
+      returning id into catalog_card_id;
+      insert into public.card_subjects (sport, card_id, player, depicted_team)
+      values ('baseball', catalog_card_id, item.player_slug, item.team_slug);
+      insert into public.checklist_entries (sport, set_slug, card_id, card_number)
+      values ('baseball', set_key, catalog_card_id, item.number::text)
+      returning id into entry_id;
+    elsif not exists (
+      select 1 from public.card_subjects
+      where card_id = catalog_card_id and player = item.player_slug and depicted_team = item.team_slug
+    ) then
+      raise exception 'Existing card #% has a different player or team', item.number;
+    end if;
+
+    update public.checklist_entries set required_for_completion = true
+    where id = entry_id and not required_for_completion;
+    if not exists (
+      select 1 from public.card_variants where checklist_entry_id = entry_id and is_base
+    ) then
+      insert into public.card_variants (checklist_entry_id, name, is_base)
+      values (entry_id, 'Base', true);
+    end if;
+  end loop;
+
+  if (select count(*) from public.checklist_entries
+      where set_slug = set_key and required_for_completion) <> 300 then
+    raise exception 'Expected exactly 300 required cards after import';
+  end if;
+end;
+$$;
+
+select count(*) as required_cards from public.checklist_entries
+where set_slug = '2024-topps-chrome-baseball' and required_for_completion;
+

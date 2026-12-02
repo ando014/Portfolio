@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player profile | Card Scout</title>
+<style>
+:root { color-scheme: light; font-family: "Instrument Sans", system-ui, sans-serif; color: #172538; background: #f5f3e9; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { background: #14263f; color: #fff8e4; padding: 22px max(24px, calc((100vw - 880px)/2)); white-space: nowrap; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+main { width: min(880px, calc(100% - 48px)); margin: 52px auto; }
+h1 { font-family: Georgia, serif; font-size: clamp(2.6rem, 7vw, 5rem); letter-spacing: -.065em; line-height: 1; margin: 0 0 20px; }
+p { line-height: 1.5; }
+details { margin: 26px 0; padding: 16px 20px; border: 1px solid #aab5c4; border-radius: 8px; }
+summary { cursor: pointer; font-weight: 700; }
+form { display: grid; gap: 10px; }
+details form { margin-top: 14px; }
+label { font-weight: 650; }
+input, button { font: inherit; border-radius: 6px; padding: 12px 14px; }
+input { min-width: 0; width: 100%; border: 1px solid #788ba2; background: #fffef8; color: inherit; }
+button { cursor: pointer; border: 1px solid #224a76; color: white; background: #224a76; font-weight: 650; }
+button:hover { background: #173553; }
+:focus-visible { outline: 3px solid #b45c13; outline-offset: 3px; }
+.search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+#players, #cards { list-style: none; padding: 0; display: grid; gap: 8px; }
+#players button { width: 100%; text-align: left; color: #172538; background: #fffef8; }
+#players button[aria-pressed="true"] { background: #dae8f6; }
+#cards > li { background: #fffef8; border: 1px solid #bac7d8; border-left: 4px solid #224a76; border-radius: 6px; padding: 14px 16px; }
+#cards span { display: block; margin-top: 5px; color: #40566f; }
+#cards details { margin: 0; padding: 0; border: 0; }
+#cards summary { padding: 4px 0; }
+#cards summary span { font-weight: 400; }
+#cards ul { padding-left: 1.4rem; margin-bottom: 8px; }
+#cards ul li { padding: 4px 0; }
+#cards details p { margin-bottom: 4px; }
+:is(#cards, #missing-cards) details details { margin: 6px 0 8px; padding: 6px 10px; border: 1px solid #bac7d8; }
+:is(#cards, #missing-cards) details details form { margin: 8px 0; }
+:is(#cards, #missing-cards) select { display: block; width: 100%; max-width: 320px; margin-top: 5px; padding: 8px; font: inherit; }
+:is(#cards, #missing-cards) form button { justify-self: start; }
+:is(#cards, #missing-cards) a { color: #224a76; }
+#collection { margin-top: 36px; padding-top: 20px; border-top: 1px solid #aab5c4; }
+#sign-in { max-width: 380px; }
+#sign-in button { justify-self: start; }
+#owned-cards { padding-left: 1.25rem; }
+#owned-cards li { margin: 8px 0; }
+#cards button:disabled { opacity: .65; cursor: default; }
+#owned-cards details { max-width: 420px; margin: 8px 0 16px; }
+#owned-cards label > input, #owned-cards label > select { display: block; margin-top: 4px; }
+#owned-cards select { width: 100%; padding: 9px; font: inherit; }
+#owned-cards button:disabled { opacity: .65; cursor: default; }
+#account-help { max-width: 420px; }
+#account-help select { padding: 10px; font: inherit; }
+#account-code { margin-top: 18px; }
+[hidden] { display: none !important; }
+#collection-filters, #card-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+#collection-filters select, #card-filters select, #card-filters input { display: block; width: 100%; margin-top: 4px; padding: 8px; font: inherit; }
+#set-progress { margin-top: 16px; padding: 16px; border: 1px solid #bac7d8; border-radius: 8px; background: #fffef8; }
+#set-progress h4 { margin: 0; }
+#set-meter { display: block; width: 100%; margin-bottom: 18px; accent-color: #224a76; }
+#missing-search { margin-top: 6px; }
+#missing-cards { max-height: 20rem; overflow: auto; padding-left: 1.5rem; }
+#missing-cards li { padding: 5px 0; }
+#set-picker { font: inherit; padding: 8px; }
+.card-number { font-variant-numeric: tabular-nums; }
+#missing-cards > li > details { margin: 0; padding: 4px 8px; }
+#missing-cards summary { overflow-wrap: anywhere; }
+#player-page-link, #player-profile a { color: #224a76; }
+#player-profile { margin: 16px 0; padding: 16px; border: 1px solid #bac7d8; border-radius: 8px; background: #fffef8; }
+#profile-name { margin-top: 0; }
+.player-return { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+#player-profile .player-return a { padding: 8px 12px; border-radius: 6px; background: #224a76; color: white; font-weight: 650; text-decoration: none; }
+.player-return a:hover { background: #173553; }
+#profile-market dl { display: flex; flex-wrap: wrap; gap: 16px; }
+#profile-market dl div { flex: 1 1 180px; background: #e8eff7; padding: 12px; border-radius: 6px; }
+#profile-market dd { margin: 4px 0 0; font-weight: 700; }
+.batting-table { overflow-x: auto; }
+.batting-table table { width: 100%; border-collapse: collapse; }
+.batting-table th, .batting-table td { padding: 8px; border-bottom: 1px solid #bac7d8; text-align: left; white-space: nowrap; }
+
+.history-plot { position: relative; width: fit-content; max-width: 100%; }
+#history-chart { display: block; }
+#history-tooltip { position: absolute; pointer-events: none; background: #fffef8; color: #172538; border: 1px solid #788ba2; border-radius: 6px; padding: 6px 8px; white-space: nowrap; font-size: .85rem; }
+
+.history-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 180px); gap: 16px; align-items: start; }
+.history-chart-panel { grid-column: 1; grid-row: 1; min-width: 0; }
+.history-chart-panel h3 { margin: 0; }
+.history-filters { display: grid; grid-column: 2; grid-row: 1; gap: 8px; }
+.history-filters input, .history-filters select, #reset-history-filters { height: 2.25rem; }
+#reset-history-filters { width: 100%; align-self: end; padding: 0 8px; font-size: .85rem; }
+@media (max-width: 620px) {
+  .history-layout { grid-template-columns: minmax(0, 1fr); }
+  .history-filters { grid-column: 1; grid-row: 1; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+  .history-chart-panel { grid-row: 2; }
+}
+#history-form select { display: block; width: 100%; padding: 8px; font: inherit; }
+.history-card-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-bottom: 6px; }
+.history-card-controls > label, .history-card-controls > .catalog-filter { flex: 1 1 200px; min-width: 0; }
+#history-owned-only { padding: 8px 12px; }
+#history-owned-only[aria-pressed="true"] { background: #fff; color: #224a76; }
+.history-card-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 100%; }
+#history-owned-only { grid-column: 1 / -1; }
+#player-add-collection { position: relative; margin: 0; padding: 0; border: 0; }
+#player-add-collection > summary { padding: 8px 12px; border-radius: 6px; background: #224a76; color: white; }
+#player-add-flyout form { margin: 0; }
+#player-add-flyout input { display: block; margin-top: 4px; padding: 8px; }
+#player-add-flyout p:empty { display: none; }
+
+#history-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr)); grid-auto-rows: 1fr; gap: 8px; }
+#history-metrics div { padding: 10px; background: #e8eff7; border-radius: 6px; }
+#history-metrics dd { margin: 4px 0 0; font-weight: 700; }
+#history-metrics dt, #history-metrics-note { font-size: .85rem; }
+
+#history-series { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; border: 0; padding: 0; }
+#history-series label { font-size: .85rem; }
+#history-series input { width: auto; accent-color: currentColor; }
+.series-max { color: #22503e; }
+.series-avg { color: #224a76; }
+.series-min { color: #9a4216; }
+#history-tooltip { white-space: pre-line; }
+#history-metrics .positive-change { background: #dcefe2; color: #17452b; }
+#history-metrics .negative-change { background: #f7dddd; color: #6d2424; }
+
+#price-calculator { position: relative; margin: 0; padding: 0; border: 0; }
+#price-calculator > summary { background: #224a76; color: #fff; border-radius: 6px; padding: 8px 10px; }
+#price-calculator > summary:hover { background: #173553; }
+#price-calculator label { display: block; margin-top: 8px; font-size: .85rem; }
+#price-calculator input { padding: 6px; }
+#calc-median { margin-top: 6px; padding: 6px; }
+#calc-results { white-space: pre-line; margin-bottom: 0; }
+@media (max-width: 620px) {
+  .history-chart-panel { grid-row: 2; }
+}
+#calc-results .calc-gain { color: #17452b; }
+#calc-results .calc-loss { color: #9b2424; }
+
+#player-collection-cards { display: flex; gap: 12px; overflow-x: auto; padding: 4px 4px 12px; list-style: none; }
+#player-collection-cards li { flex: 0 0 150px; }
+.card-art { display: grid; place-items: center; aspect-ratio: 5 / 7; background: #e8eff7; color: #40566f; border: 1px solid #bac7d8; border-radius: 8px; overflow: hidden; margin-bottom: 6px; font-size: .85rem; }
+.card-art img { width: 100%; height: 100%; object-fit: contain; object-position: center top; }
+#player-collection-cards small { display: block; }
+
+.collection-card { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; width: 100%; height: 100%; padding: 6px; background: #fffef8; color: #172538; text-align: left; }
+.collection-card .card-art { flex-shrink: 0; }
+.collection-card:hover { background: #dae8f6; }
+.collection-card-unowned { background: #e9eaec; border-color: #87909b; }
+.collection-card-unowned .card-art { filter: grayscale(1); opacity: .65; }
+.collection-card-unowned:hover { background: #dde0e4; }
+.catalog-filter { position: relative; }
+.catalog-filter label { display: block; }
+.catalog-filter input[id$="-search"] { display: block; width: 100%; margin-top: 4px; padding: 8px; }
+.catalog-filter input[id$="-search"]::placeholder { color: #40566f; opacity: 1; }
+.catalog-suggestions button[aria-pressed="true"] { background: #dae8f6; }
+.catalog-suggestions { position: absolute; z-index: 2; top: 100%; left: 0; width: max-content; min-width: 100%; max-width: calc(100vw - 24px); display: grid; gap: 4px; max-height: 346px; overflow: auto; padding: 6px; background: #fffef8; border: 1px solid #788ba2; border-radius: 6px; box-shadow: 0 6px 14px #17253822; }
+.catalog-suggestions button { min-height: 30px; padding: 4px 8px; font-size: .85rem; line-height: 20px; overflow-wrap: anywhere; text-align: left; background: #fffef8; color: #172538; }
+.catalog-suggestions button:hover, .catalog-suggestions button:focus-visible { background: #dae8f6; }
+.catalog-suggestions p { margin: 4px; }
+.catalog-suggestions .reset-filter { position: sticky; bottom: 0; background: #e8eff7; }
+#profile-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; }
+#profile-filters input { display: block; margin-top: 4px; padding: 7px 8px; }
+#profile-filters input, #reset-sale-filters { height: 2.25rem; }
+#reset-sale-filters { align-self: end; padding: 0 5px; font-size: .8rem; }
+</style>
+<script src="connection.js" defer></script><script src="calculator.js" defer></script><script src="history.js" defer></script><script src="profile.js" defer></script><script src="suggestions.js" defer></script><script src="card-art.js" defer></script>
+<link rel="stylesheet" href="header.css">
+<script src="session.js" defer></script>
+<script src="collection.js" defer></script>
+<link rel="stylesheet" href="portfolio.css">
+</head>
+<body><header class="site-header">
+  <a class="site-brand" href="index.html">Card Scout</a>
+  <nav aria-label="Site navigation">
+    <a id="header-sign-in" href="signin.html">Sign in</a>
+    <button id="sign-out" type="button" hidden>Sign out</button>
+    <details class="site-menu">
+      <summary aria-label="Open navigation menu"><span aria-hidden="true">☰</span></summary>
+      <div><a href="index.html">Card search</a><a href="collection.html">My Collection</a><a href="sets.html">Sets</a><a href="profile.html">Profile</a></div>
+    </details>
+  </nav>
+</header><main>
+<p id="player-status" role="status"></p>
+    <section id="player-profile" aria-labelledby="profile-name" hidden>
+      <div class="player-return"><a href="index.html?resume=1">Back to card search</a></div>
+      <h1 id="profile-name"></h1>
+      <p id="profile-catalog"></p>
+      <section id="profile-cards-section" hidden>
+        <h2>Card catalog</h2>
+        <div id="history-form" role="group" aria-label="Card price history">
+          <div class="history-card-controls">
+            <label>Card <select id="history-card" required></select></label>
+            <div class="history-card-actions">
+              <details id="price-calculator" hidden>
+                <summary>Price calculator</summary>
+                <div id="player-calculator-flyout" class="collection-edit-flyout">
+                  <label>Currency <select id="calc-currency"><option>USD</option><option>CAD</option><option>EUR</option><option>GBP</option><option>AUD</option></select></label>
+                  <label>Purchase cost <input id="calc-cost" type="text" inputmode="decimal"></label>
+                  <label>Use a collection purchase price
+                    <select id="calc-collection-price" disabled><option value="">Choose a saved price</option></select>
+                  </label>
+                  <label>Expected sale price <input id="calc-sale" type="text" inputmode="decimal"></label>
+                  <button id="calc-median" type="button" hidden>Use median sale</button>
+                  <label>Selling fee (%) <input id="calc-fee" type="text" inputmode="decimal"></label>
+                  <label>Shipping cost <input id="calc-shipping" type="text" inputmode="decimal"></label>
+                  <p id="calc-results" role="status"></p>
+                </div>
+              </details>
+              <details id="player-add-collection" hidden>
+                <summary>Add to Collection</summary>
+                <div id="player-add-flyout" class="collection-edit-flyout"></div>
+              </details>
+              <button type="button" id="history-owned-only" aria-pressed="false" disabled>Filter by Collection</button>
+            </div>
+          </div>
+          <div class="history-layout">
+            <div class="history-filters" role="group" aria-label="Price history filters">
+              <button type="button" id="reset-history-filters">Reset all filters</button>
+              <label>Variant <select id="history-variant" required></select></label>
+              <label>Grade <select id="history-grade" required></select></label>
+              <label>Sale Date Range
+                <select id="history-range">
+                  <option value="">All time</option>
+                  <option value="30">Last 30 days</option>
+                  <option value="90">Last 90 days</option>
+                  <option value="365">Last 365 days</option>
+                </select>
+              </label>
+              <label>Card Year <select id="history-year"></select></label>
+              <label>Set <select id="history-set"></select></label>
+              <label>Checklist Group <select id="history-group"></select></label>
+              <label>Card Number <input id="history-number" type="search" placeholder="ex. #122"></label>
+            </div>
+            <div class="history-chart-panel">
+              <h3 id="history-heading">Card price history</h3>
+              <p id="history-status" role="status"></p>
+              <div class="history-plot">
+                <canvas id="history-chart" width="680" height="230" style="max-width:100%;height:auto" aria-label="Verified sale prices over time. Values are listed below." role="img" hidden></canvas>
+                <div id="history-tooltip" hidden></div>
+              </div>
+              <fieldset id="history-series" hidden>
+                <legend>Daily sale price</legend>
+                <label class="series-max"><input type="checkbox" role="switch" value="Maximum"> Maximum</label>
+                <label class="series-avg"><input type="checkbox" role="switch" value="Average" checked> Average</label>
+                <label class="series-min"><input type="checkbox" role="switch" value="Minimum"> Minimum</label>
+              </fieldset>
+              <dl id="history-metrics" aria-label="Market metrics" hidden></dl>
+              <p id="history-metrics-note" hidden></p>
+              <section id="player-collection" aria-labelledby="collection-heading" hidden>
+                <h2 id="collection-heading">Player Collection</h2>
+                <label>Sort By <select id="player-collection-sort">
+                  <option value="price">Highest verified sale</option>
+                  <option value="year">Newest release</option>
+                  <option value="number">Card number</option>
+                </select></label>
+                <p id="player-collection-status" role="status"></p>
+                <ul id="player-collection-cards" tabindex="0" aria-label="Matching cards"></ul>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="player-outlook-heading">
+        <h2 id="player-outlook-heading">Player Outlook</h2>
+        <p>Our player models are a work in progress. Player outlooks will be available in a future update.</p>
+      </section>
+      <section aria-labelledby="batting-heading">
+        <h4 id="batting-heading">MLB regular-season batting</h4>
+        <p id="batting-status" role="status"></p>
+        <div class="batting-table" id="batting-results" hidden>
+          <table aria-labelledby="batting-heading">
+            <thead><tr><th>Season</th><th>Games</th><th>HR</th><th>RBI</th><th>AVG</th><th>OPS</th><th>Source</th></tr></thead>
+            <tbody id="batting-lines"></tbody>
+          </table>
+        </div>
+      </section>
+      <div id="profile-market" hidden>
+        <h4>Market snapshot</h4>
+        <dl>
+          <div><dt>Verified sales</dt><dd id="profile-sale-count"></dd></div>
+          <div><dt>Latest sale</dt><dd id="profile-latest-sale"></dd></div>
+        </dl>
+      </div>
+      <h4>Recent verified sales</h4>
+      <p id="profile-status" role="status"></p>
+      <div id="profile-filters" role="group" aria-label="Filter recent verified sales" hidden>
+        <label>Card Year <input id="sale-year" type="search" list="sale-year-options" data-suggestions placeholder="ex. 2024"></label>
+        <datalist id="sale-year-options"></datalist>
+        <label>Set Name <input id="sale-set" type="search" list="sale-set-options" data-suggestions placeholder="ex. Topps Chrome"></label>
+        <datalist id="sale-set-options"></datalist>
+        <label>Card Number <input id="sale-number" type="search" list="sale-number-options" data-suggestions placeholder="ex. #122"></label>
+        <datalist id="sale-number-options"></datalist>
+        <label>Variant <input id="sale-variant" type="search" list="sale-variant-options" data-suggestions placeholder="ex. Refractor"></label>
+        <datalist id="sale-variant-options"></datalist>
+        <label>Checklist Group <input id="sale-group" type="search" list="sale-group-options" data-suggestions placeholder="ex. Base"></label>
+        <datalist id="sale-group-options"></datalist>
+        <label>Sale Date Range <select id="sale-range"><option value="">All time</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 365 days</option></select></label>
+        <label>Grade <input id="sale-grade" type="search" list="sale-grade-options" data-suggestions placeholder="ex. PSA 10"></label>
+        <datalist id="sale-grade-options"></datalist>
+        <button type="button" id="reset-sale-filters">Reset all filters</button>
+      </div>
+      <p id="profile-filter-status" role="status"></p>
+      <ul id="profile-sales" class="sale-list"></ul>
+      <nav id="profile-sales-pages" aria-label="Verified sales pages" hidden>
+        <button id="profile-sales-prev" type="button">Previous</button>
+        <button id="profile-sales-next" type="button">Next</button>
+      </nav>
+    </section>
+  <details id="connection">
+    <summary>Supabase connection</summary>
+    <form id="settings">
+      <label for="url">Project URL</label>
+      <input id="url" type="url" placeholder="https://your-project.supabase.co" required>
+      <label for="key">Publishable key</label>
+      <input id="key" type="password" placeholder="sb_publishable_…" autocomplete="off" required>
+      <button>Save connection</button>
+      <p id="connection-status" role="status"></p>
+    </form>
+  </details>
+</main></body></html>
+
+
+
+
+
+
+
+
+

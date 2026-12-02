@@ -1,0 +1,128 @@
+#collection-market { margin-bottom: 24px; }
+.collection-card-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+#reset-portfolio-filters { padding: 8px 12px; white-space: nowrap; }
+#collection-market select { display: block; width: 100%; padding: 8px; }
+#collection-market-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, 220px); gap: 16px; margin-top: 12px; }
+#collection-chart { width: 100%; height: auto; }
+#collection-metrics { background: #e8eff7; border-radius: 8px; padding: 12px; }
+#collection-metrics dd { margin: 3px 0 10px; font-weight: 700; }
+#collection-metrics dd:first-of-type { font-size: 1.5rem; }
+#owned-cards { list-style: none; padding: 0; display: grid; gap: 8px; }
+#owned-cards li { background: #fffef8; border: 1px solid #bac7d8; border-radius: 8px; padding: 12px; }
+.owned-pages { display: flex; gap: 8px; }
+@media (max-width:620px) { #collection-market-layout { grid-template-columns: 1fr; } }
+#owned-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+#owned-cards:not(:empty) {
+  position: relative;
+  gap: 12px;
+  padding: 14px 14px 14px 32px;
+  border: 1px solid #8c9fb5;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #b4c5d6 0 23px, #7c92a9 23px 24px, #d6e1ec 24px);
+  box-shadow: inset 0 1px 5px #17253826;
+}
+#owned-cards:not(:empty)::before {
+  content: "";
+  position: absolute;
+  inset: 12px auto 12px 0;
+  width: 23px;
+  pointer-events: none;
+  background: radial-gradient(circle at 11px 13px, #52677d 0 3px, #e8eff7 3.5px 5px, transparent 5.5px) 0 0 / 23px 76px repeat-y;
+}
+#owned-cards > li { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+#owned-cards > li { background: #fff; box-shadow: 0 0 0 2px #f4f8fc85, 0 2px 3px #17253826; }
+#owned-cards .card-art { display: grid; place-items: center; aspect-ratio: 5 / 7; overflow: hidden; background: #e8eff7; border-radius: 6px; margin-bottom: 8px; text-align: center; font-size: .85rem; }
+#owned-cards .card-art img { width: 100%; height: 100%; object-fit: contain; object-position: center top; }
+#owned-cards small { display: block; margin-top: 4px; }
+.owned-card-tile { display: grid; flex: 1; color: inherit; text-decoration: none; perspective: 800px; }
+.owned-card-faces {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 380ms ease;
+}
+.owned-card-faces.flipped { transform: rotateY(180deg); }
+.owned-card-front, .owned-card-back {
+  grid-area: 1 / 1;
+  min-width: 0;
+  backface-visibility: hidden;
+}
+.owned-card-front, .owned-card-front:hover { padding: 0; border: 0; background: #fff; }
+.owned-card-front { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; color: #172538; text-align: left; }
+.owned-card-front strong { display: block; margin-top: 6px; }
+#owned-cards .owned-card-front .card-art { flex-shrink: 0; margin: 0; }
+.owned-card-back { position: relative; display: flex; flex-direction: column; transform: rotateY(180deg); background: #e8eff7; border-radius: 6px; font-size: .9rem; padding: 4px; }
+.owned-card-back .owned-card-flip-trigger,
+.owned-card-back .owned-card-flip-trigger:hover {
+  position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: transparent; cursor: pointer;
+}
+.owned-card-profile {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin-top: auto;
+  margin-bottom: 4px;
+  padding: 5px 3px;
+  border-radius: 5px;
+  background: #224a76;
+  color: white;
+  font: inherit;
+  font-size: .8rem;
+  text-align: center;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.owned-card-profile:hover { background: #173553; }
+@media (prefers-reduced-motion: reduce) { .owned-card-faces { transition: none; } }
+#owned-cards details { padding: 6px; margin: 4px 0 0; }
+#owned-cards > li > details > summary { font-size: .8rem; white-space: nowrap; }
+#owned-cards > li { position: relative; }
+#owned-cards > li::before, #owned-cards > li::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: #8c9fb5;
+}
+#owned-cards > li::before { top: 0; bottom: 0; right: -7px; width: 1px; }
+#owned-cards > li::after { left: 0; right: 0; bottom: -7px; height: 1px; }
+@media (min-width: 741px) {
+  #owned-cards > li:nth-child(5n)::before, #owned-cards > li:nth-child(5n+1):nth-last-child(-n+5) ~ li::after,
+  #owned-cards > li:nth-child(5n+1):nth-last-child(-n+5)::after { display: none; }
+}
+@media (461px <= width <= 740px) {
+  #owned-cards > li:nth-child(3n)::before, #owned-cards > li:nth-child(3n+1):nth-last-child(-n+3) ~ li::after,
+  #owned-cards > li:nth-child(3n+1):nth-last-child(-n+3)::after { display: none; }
+}
+@media (max-width: 460px) {
+  #owned-cards > li:nth-child(2n)::before, #owned-cards > li:nth-child(2n+1):nth-last-child(-n+2) ~ li::after,
+  #owned-cards > li:nth-child(2n+1):nth-last-child(-n+2)::after { display: none; }
+}
+#owned-cards > li:last-child::before { display: none; }
+#owned-cards > li:has(details[open]) { z-index: 3; }
+.collection-edit-flyout {
+  position: absolute;
+  z-index: 10;
+  width: min(240px, 48vw);
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  padding: 12px;
+  background: #fffef8;
+  border: 1px solid #bac7d8;
+  border-radius: 8px;
+  box-shadow: 0 6px 16px #17253833;
+}
+.collection-edit-flyout .collection-split-price-toggle { display: flex; align-items: center; gap: 6px; }
+.collection-edit-flyout .collection-split-price-toggle input { width: auto; margin: 0; }
+.collection-price-groups { min-width: 0; margin: 0; padding: 8px; border: 1px solid #bac7d8; }
+.collection-price-group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 6px; margin-bottom: 8px; }
+.collection-price-group > button { grid-column: 1 / -1; }
+@media (max-width: 460px) {
+  .collection-edit-flyout { width: min(240px, calc(100vw - 16px)); padding: 8px; }
+}
+@media (max-width: 740px) { #owned-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 460px) { #owned-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

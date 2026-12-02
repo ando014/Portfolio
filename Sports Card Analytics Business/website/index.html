@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Scout | Baseball card search</title>
+<style>
+:root { color-scheme: light; font-family: "Instrument Sans", system-ui, sans-serif; color: #172538; background: #f5f3e9; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { background: #14263f; color: #fff8e4; padding: 22px max(24px, calc((100vw - 880px)/2)); white-space: nowrap; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+main { width: min(880px, calc(100% - 48px)); margin: 52px auto; }
+h1 { font-family: Georgia, serif; font-size: clamp(2.6rem, 7vw, 5rem); letter-spacing: -.065em; line-height: 1; margin: 0 0 20px; }
+p { line-height: 1.5; }
+details { margin: 26px 0; padding: 16px 20px; border: 1px solid #aab5c4; border-radius: 8px; }
+summary { cursor: pointer; font-weight: 700; }
+form { display: grid; gap: 10px; }
+details form { margin-top: 14px; }
+label { font-weight: 650; }
+input, button { font: inherit; border-radius: 6px; padding: 12px 14px; }
+input { min-width: 0; width: 100%; border: 1px solid #788ba2; background: #fffef8; color: inherit; }
+button { cursor: pointer; border: 1px solid #224a76; color: white; background: #224a76; font-weight: 650; }
+button:hover { background: #173553; }
+:focus-visible { outline: 3px solid #b45c13; outline-offset: 3px; }
+.search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+#players, #cards { list-style: none; padding: 0; display: grid; gap: 8px; }
+.catalog-results-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.catalog-results-toolbar .catalog-pages { margin-left: auto; }
+#cards + .catalog-pages { margin-top: 16px; }
+#players > li > button { width: 100%; text-align: left; color: #172538; background: #fffef8; }
+#players > li > button[aria-pressed="true"] { background: #dae8f6; }
+#players > li > button { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#players > li > button::after {
+  content: ""; flex: 0 0 8px; height: 8px;
+  border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+#players > li > button[aria-pressed="true"]::after { transform: rotate(225deg); }
+#cards > li { background: #fffef8; border: 1px solid #bac7d8; border-left: 4px solid #224a76; border-radius: 6px; padding: 14px 16px; }
+#cards span { display: block; margin-top: 5px; color: #40566f; }
+#cards details { margin: 0; padding: 0; border: 0; }
+#cards summary { padding: 4px 0; }
+#cards summary span { font-weight: 400; }
+#cards ul { padding-left: 1.4rem; margin-bottom: 8px; }
+#cards ul li { padding: 4px 0; }
+#cards details p { margin-bottom: 4px; }
+:is(#cards.catalog-card-grid, #cards .player-set-cards) {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;
+  list-style: none; margin: 6px 0 0; padding: 8px; background: #dbe5ef; border-radius: 8px;
+}
+:is(#cards.catalog-card-grid, #cards .player-set-cards) > li {
+  position: relative; display: flex; flex-direction: column; gap: 5px;
+  min-width: 0; padding: 0; background: white; border: 1px solid #bac7d8;
+  border-radius: 6px; font-size: .85rem; overflow-wrap: anywhere;
+}
+:is(#cards.catalog-card-grid, #cards .player-set-cards) > li > details { margin: auto 8px 8px; }
+:is(#cards.catalog-card-grid, #cards .player-set-cards) > li > details > summary {
+  list-style: none; text-align: center; padding: 6px; border-radius: 5px;
+  background: #224a76; color: white;
+}
+:is(#cards.catalog-card-grid, #cards .player-set-cards) > li > details > summary::-webkit-details-marker { display: none; }
+:is(.player-set-cards, .catalog-card-grid) .card-art {
+  display: grid; place-items: center; aspect-ratio: 5 / 7;
+  overflow: hidden; border-radius: 6px; background: #e8eff7; text-align: center;
+}
+:is(.player-set-cards, .catalog-card-grid) .card-art img { width: 100%; height: 100%; object-fit: contain; object-position: center top; }
+#recent-collection { margin-top: 36px; padding-top: 16px; border-top: 1px solid #aab5c4; }
+#recent-collection-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+#recent-collection-heading h2 { margin: 0; }
+#home-sets { margin-top: 36px; padding-top: 16px; border-top: 1px solid #aab5c4; }
+.home-sets-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.home-sets-heading h2 { margin: 0; }
+#home-set-list { list-style: none; padding: 0; display: grid; gap: 8px; }
+#home-set-list a {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px;
+  background: #fffef8; border: 1px solid #bac7d8; border-radius: 6px; color: #224a76;
+}
+#home-set-list a:hover { background: #e8eff7; }
+#home-set-list progress { accent-color: #224a76; max-width: 100%; }
+#recent-collection-cards {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 8px; list-style: none; padding: 0;
+}
+#recent-collection-cards li {
+  display: flex; flex-direction: column;
+  background: #fffef8; border: 1px solid #bac7d8; border-radius: 6px;
+}
+#recent-collection .card-art {
+  display: grid; place-items: center; aspect-ratio: 5 / 7;
+  overflow: hidden; border-radius: 6px; background: #e8eff7; text-align: center;
+}
+#recent-collection .card-art img { width: 100%; height: 100%; object-fit: contain; object-position: center top; }
+:is(#cards, #recent-collection) .card-back-player-link {
+  position: relative; align-self: stretch; margin: auto 0 0; max-width: none; text-align: center;
+  font-size: .8rem; line-height: 1.15; padding: 5px; overflow-wrap: anywhere;
+}
+:is(#cards, #recent-collection) .search-flip-card {
+  display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+  flex: 1; width: 100%; padding: 8px; border: 0; background: transparent;
+  color: #172538; text-align: left; perspective: 800px; overflow-wrap: anywhere;
+}
+:is(#cards, #recent-collection) .search-flip-card .owned-card-faces {
+  display: grid; margin: 0; color: inherit;
+}
+:is(#cards, #recent-collection) .search-flip-front,
+:is(#cards, #recent-collection) .search-flip-back {
+  display: flex; flex-direction: column; gap: 5px; align-items: stretch;
+  grid-area: 1 / 1; min-width: 0; margin: 0; backface-visibility: hidden;
+}
+:is(#cards, #recent-collection) .search-flip-card .card-art { display: grid; flex-shrink: 0; margin: 0; }
+.search-flip-back { transform: rotateY(180deg); padding: 6px; background: #e8eff7; border-radius: 6px; }
+.search-flip-card .owned-card-faces { flex: 1; }
+.search-flip-front, .search-flip-back { position: relative; }
+.search-flip-card .search-flip-trigger, .search-flip-card .search-flip-trigger:hover {
+  position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: transparent;
+}
+.search-card-flyout label { display: block; margin-top: 8px; }
+#cards input[id^="card-option-"] { display: block; width: 100%; margin-top: 4px; padding: 8px; }
+#cards input[id^="card-option-"]::placeholder { color: #40566f; opacity: 1; }
+.search-card-flyout .catalog-suggestions {
+  position: static; width: 100%; max-height: 160px; margin-top: 4px;
+}
+#cards .search-card-flyout:has(.card-variant-filter > .catalog-suggestions:not([hidden])) {
+  width: min(400px, calc(100vw - 16px));
+}
+#cards .catalog-filter:has(.card-variant-select) .catalog-suggestions {
+  max-height: 300px; grid-template-columns: minmax(max-content, 1fr);
+}
+#cards .search-card-flyout .catalog-filter:has(.card-variant-select) > .catalog-suggestions {
+  position: absolute; top: 100%; left: 0; z-index: 3;
+}
+#cards .catalog-filter:has(.card-variant-select) .catalog-suggestions button { white-space: nowrap; }
+#cards .catalog-suggestions button[aria-pressed="true"] { background: #dae8f6; }
+.search-card-flyout .apply-card-selection { margin-top: 8px; }
+@media (max-width: 740px) {
+  :is(#cards.catalog-card-grid, #cards .player-set-cards) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 460px) {
+  :is(#cards.catalog-card-grid, #cards .player-set-cards) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+:is(#cards, #missing-cards) details details { margin: 6px 0 8px; padding: 6px 10px; border: 1px solid #bac7d8; }
+:is(#cards, #missing-cards) details details form { margin: 8px 0; }
+:is(#cards, #missing-cards) select { display: block; width: 100%; max-width: 320px; margin-top: 5px; padding: 8px; font: inherit; }
+:is(#cards, #missing-cards) form button { justify-self: start; }
+:is(#cards, #missing-cards) a { color: #224a76; }
+#collection { margin-top: 36px; padding-top: 20px; border-top: 1px solid #aab5c4; }
+#sign-in { max-width: 380px; }
+#sign-in button { justify-self: start; }
+#owned-cards { padding-left: 1.25rem; }
+#owned-cards li { margin: 8px 0; }
+#cards button:disabled { opacity: .65; cursor: default; }
+#owned-cards details { max-width: 420px; margin: 8px 0 16px; }
+#owned-cards label > input, #owned-cards label > select { display: block; margin-top: 4px; }
+#owned-cards select { width: 100%; padding: 9px; font: inherit; }
+#owned-cards button:disabled { opacity: .65; cursor: default; }
+#account-help { max-width: 420px; }
+#account-help select { padding: 10px; font: inherit; }
+#account-code { margin-top: 18px; }
+[hidden] { display: none !important; }
+#collection-filters, #card-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+#collection-filters select, #card-filters select, #card-filters input { display: block; width: 100%; margin-top: 4px; padding: 8px; font: inherit; }
+#set-progress { margin-top: 16px; padding: 16px; border: 1px solid #bac7d8; border-radius: 8px; background: #fffef8; }
+#set-progress h4 { margin: 0; }
+#set-meter { display: block; width: 100%; margin-bottom: 18px; accent-color: #224a76; }
+#missing-search { margin-top: 6px; }
+#missing-cards { max-height: 20rem; overflow: auto; padding-left: 1.5rem; }
+#missing-cards li { padding: 5px 0; }
+#set-picker { font: inherit; padding: 8px; }
+.card-number { font-variant-numeric: tabular-nums; }
+#missing-cards > li > details { margin: 0; padding: 4px 8px; }
+#missing-cards summary { overflow-wrap: anywhere; }
+#player-page-link, #player-profile a { color: #224a76; }
+#player-profile { margin: 16px 0; padding: 16px; border: 1px solid #bac7d8; border-radius: 8px; background: #fffef8; }
+#profile-name { margin-top: 0; }
+#profile-sales li { margin-bottom: 10px; }
+#profile-market dl { display: flex; flex-wrap: wrap; gap: 16px; }
+#profile-market dl div { flex: 1 1 180px; background: #e8eff7; padding: 12px; border-radius: 6px; }
+#profile-market dd { margin: 4px 0 0; font-weight: 700; }
+.batting-table { overflow-x: auto; }
+.batting-table table { width: 100%; border-collapse: collapse; }
+.batting-table th, .batting-table td { padding: 8px; border-bottom: 1px solid #bac7d8; text-align: left; white-space: nowrap; }
+
+.catalog-filter { position: relative; }
+.catalog-filter label { display: block; }
+.catalog-suggestions { position: absolute; z-index: 2; top: 100%; left: 0; width: max-content; min-width: 100%; max-width: calc(100vw - 24px); display: grid; gap: 4px; max-height: 346px; overflow: auto; padding: 6px; background: #fffef8; border: 1px solid #788ba2; border-radius: 6px; box-shadow: 0 6px 14px #17253822; }
+.catalog-suggestions button { min-height: 30px; padding: 4px 8px; font-size: .85rem; line-height: 20px; overflow-wrap: anywhere; text-align: left; background: #fffef8; color: #172538; }
+.catalog-suggestions button:hover, .catalog-suggestions button:focus-visible { background: #dae8f6; }
+.catalog-suggestions p { margin: 4px; }
+#catalog-search { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-top: 12px; }
+#catalog-search .catalog-filter { flex: 1 1 105px; min-width: 0; }
+#catalog-search .catalog-filter:has(#lookup-group) { flex-basis: 145px; }
+#catalog-search label { font-size: .85rem; }
+#catalog-search input { display: block; margin-top: 4px; }
+#catalog-search input, #catalog-search > button { padding: 7px 8px; font-size: .85rem; }
+#catalog-search input, #catalog-search > button, #card-filters input, #reset-player-card-filters { height: 2.25rem; }
+#catalog-search > #reset-search-filters, #reset-player-card-filters { align-self: end; padding: 0 8px; font-size: .8rem; }
+#catalog-search > datalist { display: none; }
+#lookup-group-status { flex: 0 0 100%; order: 1; margin: 0; }
+.verified-sales-action { margin-top: 8px; }
+.verified-sales-results:not(.collection-edit-flyout) { margin-top: 8px; padding: 8px; border: 1px solid #bac7d8; border-radius: 6px; }
+.verified-sales-action button { background: #224a76; color: white; }
+.verified-sales-action button[aria-expanded="true"] { background: #fff; color: #224a76; }
+.verified-sales-action p:empty, .verified-sales-action ul:empty { display: none; }
+a.player-page-action, #player-page-link.player-page-action {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid #224a76;
+  border-radius: 6px;
+  background: #224a76;
+  color: white;
+  font-weight: 650;
+  text-decoration: none;
+}
+#cards a.player-page-action { background: #224a76; color: #fff; }
+#cards a.player-page-action:hover { background: #173553; }
+#player-page-link.player-page-action:hover { background: #173553; }
+.catalog-suggestions .reset-filter { position: sticky; bottom: 0; background: #e8eff7; }
+</style>
+<script src="connection.js" defer></script>
+<script src="session.js" defer></script>
+<script src="search.js" defer></script>
+<script src="suggestions.js" defer></script>
+<script src="collection.js" defer></script>
+<script src="card-art.js" defer></script>
+<link rel="stylesheet" href="portfolio.css">
+
+
+
+<link rel="stylesheet" href="header.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="site-brand" href="index.html">Card Scout</a>
+  <nav aria-label="Site navigation">
+    <a id="header-sign-in" href="signin.html">Sign in</a>
+    <button id="sign-out" type="button" hidden>Sign out</button>
+    <details class="site-menu">
+      <summary aria-label="Open navigation menu"><span aria-hidden="true">☰</span></summary>
+      <div><a href="index.html">Card search</a><a href="collection.html">My Collection</a><a href="sets.html">Sets</a><a href="profile.html">Profile</a></div>
+    </details>
+  </nav>
+</header>
+<main>
+  <h1>Find baseball cards</h1>
+  <p>Search for a player, then select their name to see their cards.</p>
+  <h2 id="player-search-title">Player Search</h2>
+  <form id="search" aria-labelledby="player-search-title">
+    <label for="name">Player name or card info</label>
+    <div class="search-row">
+      <input id="name" type="search" placeholder="ex. Aaron Judge or judge 2025 chrome">
+      <button>Search</button>
+    </div>
+  </form>
+  <form id="catalog-search" aria-label="Catalog search">
+      <label>Sport
+        <input id="lookup-sport" type="search" list="catalog-sports" placeholder="ex. Baseball">
+        <datalist id="catalog-sports"></datalist>
+      </label>
+      <label>Team <input id="lookup-team" type="search" list="catalog-teams" placeholder="ex. Yankees"></label>
+      <datalist id="catalog-teams"></datalist>
+      <label>Year <input id="lookup-year" type="search" inputmode="numeric" list="catalog-years" placeholder="ex. 2026"></label>
+      <datalist id="catalog-years"></datalist>
+      <label>Set Name <input id="lookup-set" type="search" maxlength="100" list="catalog-set-names" placeholder="ex. Topps Chrome"></label>
+      <datalist id="catalog-set-names"></datalist>
+      <label>Group or Keyword <input id="lookup-group" list="catalog-group-names" type="search" maxlength="180" placeholder="ex. Autograph"></label>
+      <datalist id="catalog-group-names"></datalist>
+      <p id="lookup-group-status" role="status" hidden></p>
+      <label>Card Number <input id="lookup-number" list="catalog-numbers" type="search" maxlength="40" placeholder="ex. #122"></label>
+      <datalist id="catalog-numbers"></datalist>
+      <button>Search catalog</button>
+      <button type="button" id="reset-search-filters">Reset all filters</button>
+  </form>
+  <p id="status" role="status"></p>
+  <ul id="players" aria-label="Matching players"></ul>
+  <section id="results" hidden aria-labelledby="results-title">
+    <a id="player-page-link" class="player-page-action" href="player.html" hidden>View player page</a>
+    <h2 id="results-title"></h2>
+
+    <div id="card-filters" role="group" aria-label="Filter player cards" hidden>
+      <label>Year <input id="card-year" type="search" list="player-year-options" placeholder="ex. 2026"></label>
+      <datalist id="player-year-options"></datalist>
+      <label>Set <input id="card-set" type="search" list="player-set-options" placeholder="ex. Topps Chrome"></label>
+      <datalist id="player-set-options"></datalist>
+      <label>Checklist Group <input id="card-group" type="search" list="player-group-options" placeholder="ex. Base"></label>
+      <datalist id="player-group-options"></datalist>
+      <label>Card Number <input id="card-number" type="search" list="player-number-options" placeholder="ex. #122"></label>
+      <datalist id="player-number-options"></datalist>
+      <button type="button" id="reset-player-card-filters">Reset all filters</button>
+    </div>
+    <div class="catalog-results-toolbar">
+      <p id="card-count" role="status"></p>
+      <nav class="catalog-pages" aria-label="Catalog pages above results" hidden>
+        <button data-turn="-1" type="button">Previous</button>
+        <button data-turn="1" type="button">Next</button>
+      </nav>
+    </div>
+    <ul id="cards"></ul>
+    <nav class="catalog-pages" aria-label="Catalog pages below results" hidden>
+      <button data-turn="-1" type="button">Previous</button>
+      <button data-turn="1" type="button">Next</button>
+    </nav>
+  </section>
+  <section id="recent-collection" aria-labelledby="recent-collection-title">
+    <div id="recent-collection-heading">
+      <h2 id="recent-collection-title">My Collection</h2>
+      <a class="player-page-action" href="collection.html">View full collection</a>
+    </div>
+    <p id="recent-collection-status" role="status">Sign in to see your recently added cards.</p>
+    <ul id="recent-collection-cards" aria-label="Recently added cards"></ul>
+  </section>
+  <section id="home-sets" aria-labelledby="home-sets-title">
+    <div class="home-sets-heading">
+      <h2 id="home-sets-title">Sets</h2>
+      <a class="player-page-action" href="sets.html">View all sets</a>
+    </div>
+    <p id="home-sets-status" role="status">Sign in to see your tracked sets.</p>
+    <ul id="home-set-list"></ul>
+  </section>
+  <details id="connection">
+    <summary>Supabase connection</summary>
+    <form id="settings">
+      <label for="url">Project URL</label>
+      <input id="url" type="url" placeholder="https://your-project.supabase.co" required>
+      <label for="key">Publishable key</label>
+      <input id="key" type="password" placeholder="sb_publishable_…" autocomplete="off" required>
+      <button>Save connection</button>
+      <p id="connection-status" role="status"></p>
+    </form>
+  </details>
+</main>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

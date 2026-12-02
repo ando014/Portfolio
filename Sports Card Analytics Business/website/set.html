@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set Checklist | Card Scout</title>
+<link rel="stylesheet" href="header.css">
+<link rel="stylesheet" href="sets.css">
+<script src="connection.js" defer></script>
+<script src="session.js" defer></script>
+<script src="sets.js" defer></script>
+<script src="collection.js" defer></script>
+<script src="card-art.js" defer></script><script src="set-detail.js" defer></script>
+<script src="suggestions.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="site-brand" href="index.html">Card Scout</a>
+  <nav aria-label="Site navigation">
+    <a id="header-sign-in" href="signin.html">Sign in</a>
+    <button id="sign-out" type="button" hidden>Sign out</button>
+    <details class="site-menu">
+      <summary aria-label="Open navigation menu"><span aria-hidden="true">☰</span></summary>
+      <div><a href="index.html">Card search</a><a href="collection.html">My Collection</a><a href="sets.html">Sets</a><a href="profile.html">Profile</a></div>
+    </details>
+  </nav>
+</header>
+<main>
+  <a href="sets.html">All sets</a>
+  <h1 id="set-title">Set Checklist</h1>
+  <p id="sets-status" role="status"></p>
+  <section id="set-detail" hidden aria-label="Set checklist">
+    <div class="set-filters">
+      <label>Checklist Group <select id="set-group"><option value="">All groups</option></select></label>
+      <label>Print <select id="set-print"><option value="">Standard prints</option></select></label>
+      <button type="button" id="reset-set-detail">Reset all filters</button>
+    </div>
+    <section aria-labelledby="set-tracker-title">
+      <h2 id="set-tracker-title">Set Tracker</h2>
+      <p id="set-tracker-summary" hidden></p>
+      <p id="set-tracker-count" role="status"></p>
+      <progress id="set-tracker-meter" aria-label="Owned cards in this view" hidden></progress>
+    </section>
+    <div class="set-checklist-layout">
+      <nav id="set-group-nav" aria-label="Jump to a checklist group" hidden>
+        <h2>Checklist groups</h2>
+        <ul id="set-group-links"></ul>
+      </nav>
+      <div id="set-grid"></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>
